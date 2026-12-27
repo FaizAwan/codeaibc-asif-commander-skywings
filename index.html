@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>COMMANDER SKYWINGS — Flight Booking, Commander City Karachi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,800;0,900;1,900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#04162e; --navy2:#072544; --sky:#38bdf8; --sky2:#7dd3fc; --gold:#f5b84c;
+  --ink:#eaf6ff; --muted:#a9c6de; --card:#0a2c50; --line:rgba(125,211,252,.22);
+  --bottom: max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden;padding-bottom:var(--bottom)}
+img{display:block;max-width:100%}
+button,input,select{font:inherit;min-height:44px}
+button{cursor:pointer}
+h1,h2,h3,.disp{font-family:Archivo,sans-serif}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.demo{display:inline-block;background:rgba(245,184,76,.16);color:var(--gold);border:1px solid rgba(245,184,76,.5);padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,44px);background:linear-gradient(180deg,rgba(4,22,46,.85),transparent)}
+.logo{font-family:Archivo;font-weight:900;letter-spacing:.04em;font-size:clamp(.95rem,2.6vw,1.25rem);color:#fff;text-decoration:none;line-height:1.05}
+.logo span{color:var(--sky)}
+.logo small{display:block;font-family:Manrope;font-weight:700;font-size:.62rem;letter-spacing:.28em;color:var(--sky2);text-transform:uppercase}
+.navlinks{display:flex;gap:6px}
+.navlinks a{color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem;padding:10px 14px;border-radius:999px}
+.navlinks a:hover{background:rgba(56,189,248,.18)}
+.navcta{background:var(--sky);color:#03203d!important}
+@media(max-width:640px){.navlinks a:not(.navcta){display:none}}
+
+/* PINNED SCROLL FLIGHT */
+.flight{height:520vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--navy)}
+.layer{position:absolute;inset:0;will-change:transform,opacity}
+.layer img{width:100%;height:100%;object-fit:cover;object-position:center}
+#layerPlane img{transform:scale(1.15)}
+#layerCabin,#layerWindow{opacity:0}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,22,46,.55),transparent 32%,transparent 55%,rgba(4,22,46,.92));pointer-events:none}
+.giant{position:absolute;left:50%;top:16%;transform:translate(-50%,0);font-family:Archivo;font-weight:900;font-style:italic;font-size:clamp(3.4rem,15.5vw,15rem);letter-spacing:-.02em;line-height:.9;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.85);white-space:nowrap;pointer-events:none;text-shadow:0 30px 80px rgba(0,0,0,.25)}
+.giant.fill{color:#fff;-webkit-text-stroke:0;clip-path:inset(58% 0 0 0)}
+.hero-copy{position:absolute;left:clamp(16px,5vw,64px);bottom:clamp(86px,14vh,130px);max-width:620px;z-index:5}
+.hero-copy .k{color:var(--gold);font-weight:800;letter-spacing:.3em;font-size:.72rem;text-transform:uppercase}
+.hero-copy h1{font-size:clamp(2.1rem,6.2vw,4.6rem);font-weight:900;line-height:.98;margin:10px 0}
+.hero-copy h1 em{color:var(--sky);font-style:italic}
+.hero-copy p{color:#d7ecfb;font-size:clamp(1rem,2.4vw,1.15rem);font-weight:600;max-width:46ch}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;font-weight:800;text-decoration:none;transition:transform .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn-sky{background:var(--sky);color:#03203d}
+.btn-sky:hover{background:var(--sky2)}
+.btn-ghost{background:rgba(4,22,46,.45);color:#fff;border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(8px)}
+.phase{position:absolute;right:clamp(16px,5vw,64px);bottom:clamp(86px,14vh,130px);text-align:right;z-index:5;max-width:300px}
+.phase .num{font-family:Archivo;font-weight:900;font-size:clamp(2.4rem,6vw,4rem);color:var(--sky);line-height:1}
+.phase .lab{font-weight:800;font-size:1.05rem;margin-top:4px}
+.phase .sub{color:var(--muted);font-weight:600;font-size:.92rem}
+.scrollhint{position:absolute;left:50%;bottom:calc(18px + var(--bottom));transform:translateX(-50%);z-index:6;color:#fff;font-weight:800;font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;text-align:center}
+.scrollhint i{display:block;width:24px;height:38px;border:2px solid rgba(255,255,255,.8);border-radius:14px;margin:8px auto 0;position:relative}
+.scrollhint i::after{content:"";position:absolute;left:50%;top:7px;width:5px;height:8px;border-radius:4px;background:var(--gold);transform:translateX(-50%);animation:drop 1.6s infinite}
+@keyframes drop{0%{opacity:1;top:7px}70%{opacity:0;top:20px}100%{opacity:0}}
+.progress{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);width:0;z-index:7}
+.clouds{position:absolute;inset:auto -10% -6% -10%;height:34vh;pointer-events:none;z-index:4;opacity:.9;
+ background:radial-gradient(ellipse 42% 90% at 12% 100%,rgba(255,255,255,.95),transparent 70%),radial-gradient(ellipse 48% 100% at 45% 110%,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 44% 92% at 82% 100%,rgba(255,255,255,.95),transparent 70%)}
+@media(max-width:700px){
+  #layerPlane img{transform:scale(1.45);object-position:52% 42%}
+  .giant{top:13%;font-size:19vw}
+  .phase{display:none}
+  .hero-copy{bottom:110px;right:16px}
+}
+
+/* SECTIONS */
+section{padding:clamp(56px,9vw,104px) 0}
+.sec-k{color:var(--sky);font-weight:800;letter-spacing:.3em;font-size:.72rem;text-transform:uppercase}
+h2.big{font-size:clamp(2rem,6vw,4rem);font-weight:900;line-height:1;margin:10px 0 14px}
+h2.big em{color:var(--sky);font-style:italic}
+.lead{color:var(--muted);font-weight:600;max-width:58ch;font-size:1.05rem}
+
+/* SEARCH */
+#book{background:linear-gradient(180deg,var(--navy),var(--navy2) 30%,var(--navy))}
+.searchcard{margin-top:30px;background:rgba(10,44,80,.72);border:1px solid var(--line);border-radius:26px;padding:clamp(18px,3.5vw,34px);backdrop-filter:blur(10px);box-shadow:0 40px 90px rgba(0,0,0,.45)}
+.trip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.trip button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:10px 20px;font-weight:800}
+.trip button.on{background:var(--sky);color:#03203d;border-color:var(--sky)}
+.grid{display:grid;grid-template-columns:1.25fr auto 1.25fr 1fr 1fr;gap:12px;align-items:end}
+.field label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--sky2);margin-bottom:7px}
+.field select,.field input{width:100%;background:#06203f;color:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;color-scheme:dark}
+.swap{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--navy2);color:var(--sky);font-size:1.25rem;font-weight:900;align-self:end;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;margin-top:12px;align-items:end}
+.searchbtn{width:100%;font-size:1.05rem;padding:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr auto 1fr}.grid .field:nth-child(4),.grid .field:nth-child(5){grid-column:span 1}.grid2{grid-template-columns:1fr 1fr}.searchbtn{grid-column:1/-1}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.swap{transform:rotate(90deg);justify-self:center}.grid2{grid-template-columns:1fr 1fr}}
+
+/* RESULTS */
+#results{margin-top:26px;display:grid;gap:14px}
+.flightcard{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:#072544;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.flightcard.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.fno{font-family:Archivo;font-weight:900;color:var(--sky);font-size:1.05rem}
+.fno small{display:block;color:var(--muted);font-family:Manrope;font-weight:700;font-size:.78rem}
+.route{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.route .t{font-family:Archivo;font-weight:900;font-size:clamp(1.3rem,4vw,1.9rem)}
+.route .c{color:var(--muted);font-weight:800;font-size:.82rem}
+.path{flex:1;min-width:90px;text-align:center;color:var(--muted);font-size:.78rem;font-weight:700}
+.path .line{height:2px;background:repeating-linear-gradient(90deg,var(--sky) 0 7px,transparent 7px 13px);margin:6px 0;position:relative}
+.path .line::after{content:"✈";position:absolute;right:-4px;top:-11px;color:var(--gold);font-size:.95rem}
+.fare{text-align:right}
+.fare .amt{font-family:Archivo;font-weight:900;font-size:clamp(1.25rem,4vw,1.8rem);color:#fff}
+.fare button{margin-top:8px}
+@media(max-width:640px){.flightcard{grid-template-columns:1fr}.fare{text-align:left}}
+
+/* DESTINATIONS */
+.destgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px}
+.dest{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);min-height:340px;text-align:left;padding:0;background:none;color:#fff}
+.dest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.dest:hover img,.dest:focus-visible img{transform:scale(1.1)}
+.dest .info{position:absolute;inset:auto 0 0 0;padding:52px 18px 18px;background:linear-gradient(transparent,rgba(3,17,36,.94))}
+.dest h3{font-size:1.55rem;font-weight:900}
+.dest p{color:#cfe9fb;font-weight:600;font-size:.9rem}
+.dest .from{margin-top:8px;font-weight:800;color:var(--gold)}
+@media(max-width:960px){.destgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.destgrid{grid-template-columns:1fr}.dest{min-height:300px}}
+
+/* CABIN / SEATS */
+#seats{background:linear-gradient(180deg,var(--navy),#03101f)}
+.cabinwrap{display:grid;grid-template-columns:1fr 380px;gap:26px;margin-top:32px;align-items:start}
+@media(max-width:960px){.cabinwrap{grid-template-columns:1fr}}
+.fuselage{background:linear-gradient(180deg,#0b335e,#06203f);border:1px solid var(--line);border-radius:170px 170px 34px 34px;padding:34px clamp(14px,4vw,44px) 30px;position:relative;overflow:hidden}
+.fuselage::before{content:"COMMANDER SKYWINGS";position:absolute;top:16px;left:0;right:0;text-align:center;font-family:Archivo;font-weight:900;letter-spacing:.34em;font-size:.7rem;color:var(--sky2)}
+.cockpit{text-align:center;color:var(--muted);font-weight:800;font-size:.8rem;letter-spacing:.2em;margin:26px 0 16px;text-transform:uppercase}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px 5px 3px 3px;vertical-align:-3px;margin-right:6px}
+.seatmap{display:grid;gap:9px;justify-items:center}
+.srow{display:grid;grid-template-columns:repeat(3,52px) 34px repeat(3,52px);gap:8px;align-items:center}
+.srow .rn{text-align:center;color:var(--muted);font-weight:800;font-size:.82rem}
+.seat{width:52px;height:52px;border-radius:13px 13px 7px 7px;border:1px solid rgba(125,211,252,.45);background:linear-gradient(180deg,#14508c,#0b335e);color:#dff2ff;font-weight:800;font-size:.85rem;position:relative;transition:transform .15s}
+.seat::before{content:"";position:absolute;inset:5px 9px auto 9px;height:9px;border-radius:5px;background:rgba(255,255,255,.22)}
+.seat:hover:not(:disabled){transform:translateY(-3px);border-color:var(--sky)}
+.seat.biz{background:linear-gradient(180deg,#8a5a12,#5c3c08);border-color:rgba(245,184,76,.7)}
+.seat.taken{background:#12283f;color:#4d6a84;border-color:rgba(255,255,255,.08);cursor:not-allowed;text-decoration:line-through}
+.seat.picked{background:var(--gold);color:#3a2400;border-color:var(--gold);transform:translateY(-3px) scale(1.06)}
+@media(max-width:460px){.srow{grid-template-columns:repeat(3,44px) 26px repeat(3,44px);gap:6px}.seat{width:44px;height:48px}}
+.pass{background:#f4faff;color:#072544;border-radius:24px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.5);position:sticky;top:86px}
+.pass .top{background:linear-gradient(120deg,var(--navy2),#0d4a86);color:#fff;padding:20px 22px}
+.pass .top .brand{font-family:Archivo;font-weight:900;letter-spacing:.06em}
+.pass .top .brand span{color:var(--sky)}
+.pass .body{padding:20px 22px}
+.proute{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.proute .code{font-family:Archivo;font-weight:900;font-size:2.1rem;line-height:1}
+.proute .city{color:#52738f;font-weight:700;font-size:.85rem}
+.proute .plane{color:var(--sky);font-size:1.4rem}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px dashed #c3d9ea;font-weight:700}
+.kv span{color:#52738f}
+.kv b{text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px;border-top:2px solid #072544;margin-top:6px}
+.total .amt{font-family:Archivo;font-weight:900;font-size:1.7rem}
+.pass .actions{padding:0 22px 22px;display:grid;gap:10px}
+.pass .btn{width:100%}
+.btn-navy{background:var(--navy2);color:#fff}
+.btn-outline{background:transparent;border:1px solid #9dbfd9;color:#072544}
+.barcode{height:44px;margin:4px 22px 20px;background:repeating-linear-gradient(90deg,#072544 0 2px,transparent 2px 5px,#072544 5px 8px,transparent 8px 11px,#072544 11px 12px,transparent 12px 16px)}
+#confirmMsg{display:none;margin:0 22px 18px;background:#e7f7ec;border:1px solid #8fd3a5;color:#14532d;border-radius:14px;padding:14px;font-weight:700}
+
+/* CLASSES */
+.classgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:32px}
+.classcard{position:relative;border-radius:24px;overflow:hidden;min-height:420px;border:1px solid var(--line)}
+.classcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.classcard .info{position:absolute;inset:auto 0 0 0;padding:70px 24px 24px;background:linear-gradient(transparent,rgba(3,17,36,.95))}
+.classcard h3{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900}
+.classcard p{color:#cfe9fb;font-weight:600;max-width:44ch}
+.classcard ul{list-style:none;margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.classcard li{background:rgba(56,189,248,.18);border:1px solid rgba(125,211,252,.4);padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
+@media(max-width:820px){.classgrid{grid-template-columns:1fr}.classcard{min-height:340px}}
+
+footer{border-top:1px solid var(--line);padding:44px 0 calc(44px + var(--bottom));background:#03101f}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:start}
+footer p{color:var(--muted);font-weight:600;max-width:52ch}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.scrollhint i::after{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top">COMMANDER <span>SKYWINGS</span><small>Commander City · Karachi</small></a>
+  <div class="navlinks">
+    <a href="#destinations">Destinations</a>
+    <a href="#seats">Seats</a>
+    <a href="#classes">Cabins</a>
+    <a class="navcta" href="#book">Book a flight</a>
+  </div>
+</nav>
+
+<!-- PINNED SCROLL FLIGHT: plane over clouds -> into the cabin -->
+<header class="flight" id="top">
+  <div class="stage" id="stage">
+    <div class="layer" id="layerPlane"><img src="__IMG0__" alt="Commander Skywings aircraft flying above a sea of clouds at sunrise"></div>
+    <div class="layer" id="layerWindow"><img src="__IMG1__" alt="View through an aircraft window over the wing and clouds"></div>
+    <div class="layer" id="layerCabin"><img src="__IMG2__" alt="Inside the premium cabin with rows of cream leather seats"></div>
+    <div class="shade"></div>
+    <div class="giant" id="giantBack" aria-hidden="true">SKYWINGS</div>
+    <div class="giant fill" id="giantFront" aria-hidden="true">SKYWINGS</div>
+    <div class="clouds" id="clouds"></div>
+
+    <div class="hero-copy" id="heroCopy">
+      <p class="k">Commander City · Karachi</p>
+      <h1>Scroll. Take off.<br><em>Choose your seat.</em></h1>
+      <p>Fly with the aircraft over the clouds, step inside the cabin, and pick the exact seat you want — before you book.</p>
+      <div class="hero-btns">
+        <a class="btn btn-sky" href="#book">Search flights</a>
+        <a class="btn btn-ghost" href="#seats">Pick a seat</a>
+      </div>
+    </div>
+
+    <div class="phase" aria-live="polite">
+      <div class="num" id="phaseNum">01</div>
+      <div class="lab" id="phaseLab">Take-off</div>
+      <div class="sub" id="phaseSub">Karachi skies, first light.</div>
+    </div>
+
+    <div class="scrollhint" id="scrollHint">Scroll to fly<i></i></div>
+    <div class="progress" id="progress"></div>
+  </div>
+</header>
+
+<!-- SEARCH -->
+<section id="book">
+  <div class="wrap">
+    <p class="sec-k reveal">Flight search</p>
+    <h2 class="big reveal">Where to, <em>Commander?</em></h2>
+    <p class="lead reveal">Pick your route and date. Fares shown are <span class="demo">Demo fares</span> for this showcase — final prices are confirmed at booking.</p>
+
+    <form class="searchcard reveal" id="searchForm">
+      <div class="trip" role="group" aria-label="Trip type">
+        <button type="button" class="on" data-trip="Round trip">Round trip</button>
+        <button type="button" data-trip="One way">One way</button>
+      </div>
+      <div class="grid">
+        <div class="field"><label for="from">From</label><select id="from"></select></div>
+        <button type="button" class="swap" id="swap" aria-label="Swap departure and destination">⇄</button>
+        <div class="field"><label for="to">To</label><select id="to"></select></div>
+        <div class="field"><label for="depart">Departure</label><input type="date" id="depart" required></div>
+        <div class="field" id="returnField"><label for="returnDate">Return</label><input type="date" id="returnDate"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="pax">Passengers</label>
+          <select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="field"><label for="cabinClass">Cabin</label>
+          <select id="cabinClass"><option value="Economy">Economy</option><option value="Premium">Premium</option><option value="Business">Business</option></select></div>
+        <button class="btn btn-sky searchbtn" type="submit">Search flights ✈</button>
+      </div>
+    </form>
+
+    <div id="results" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section id="destinations">
+  <div class="wrap">
+    <p class="sec-k reveal">Destinations</p>
+    <h2 class="big reveal">Four skies, <em>one wing.</em></h2>
+    <p class="lead reveal">Tap a destination and it drops straight into your search. <span class="demo">Demo fares</span></p>
+    <div class="destgrid" id="destGrid"></div>
+  </div>
+</section>
+
+<!-- SEAT PICKER -->
+<section id="seats">
+  <div class="wrap">
+    <p class="sec-k reveal">Seat selection</p>
+    <h2 class="big reveal">Inside the cabin.<br><em>Your seat, your sky.</em></h2>
+    <p class="lead reveal">Rows 1–2 are Business, the rest Economy. Tap seats to pick them — one per passenger. Your boarding pass updates live.</p>
+
+    <div class="cabinwrap">
+      <div class="fuselage reveal">
+        <p class="cockpit">▲ Cockpit · Front of aircraft</p>
+        <div class="legend">
+          <span><i style="background:linear-gradient(180deg,#8a5a12,#5c3c08)"></i>Business</span>
+          <span><i style="background:linear-gradient(180deg,#14508c,#0b335e)"></i>Economy</span>
+          <span><i style="background:var(--gold)"></i>Your seat</span>
+          <span><i style="background:#12283f"></i>Taken</span>
+        </div>
+        <div class="seatmap" id="seatMap"></div>
+        <p class="cockpit" style="margin:18px 0 0">Tail ▼</p>
+      </div>
+
+      <aside class="pass reveal" aria-label="Boarding pass summary">
+        <div class="top">
+          <div class="brand">COMMANDER <span>SKYWINGS</span></div>
+          <div style="color:#bfe3fb;font-weight:700;font-size:.85rem">Boarding pass · Commander City, Karachi</div>
+        </div>
+        <div class="body">
+          <div class="proute">
+            <div><div class="code" id="passFrom">KHI</div><div class="city" id="passFromCity">Karachi</div></div>
+            <div class="plane">✈</div>
+            <div style="text-align:right"><div class="code" id="passTo">DXB</div><div class="city" id="passToCity">Dubai</div></div>
+          </div>
+          <div class="kv"><span>Flight</span><b id="passFlight">CS-101</b></div>
+          <div class="kv"><span>Date</span><b id="passDate">—</b></div>
+          <div class="kv"><span>Departs</span><b id="passTime">08:30</b></div>
+          <div class="kv"><span>Cabin</span><b id="passClass">Economy</b></div>
+          <div class="kv"><span>Passengers</span><b id="passPax">1</b></div>
+          <div class="kv"><span>Seats</span><b id="passSeats">Not picked yet</b></div>
+          <div class="total"><span style="font-weight:800">Total <span class="demo">Demo fare</span></span><span class="amt" id="passTotal">PKR 0</span></div>
+        </div>
+        <div id="confirmMsg"></div>
+        <div class="actions">
+          <button class="btn btn-navy" id="confirmBtn" type="button">Confirm demo booking</button>
+          <button class="btn btn-outline" id="copyBtn" type="button">Copy booking summary</button>
+        </div>
+        <div class="barcode" aria-hidden="true"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- CABINS -->
+<section id="classes">
+  <div class="wrap">
+    <p class="sec-k reveal">Cabins</p>
+    <h2 class="big reveal">Comfort at <em>38,000 feet.</em></h2>
+    <div class="classgrid">
+      <article class="classcard reveal">
+        <img src="__IMG2__" alt="Premium cabin seats in cream quilted leather">
+        <div class="info">
+          <h3>Premium &amp; Business</h3>
+          <p>Wide quilted-leather seats, deep recline and a quiet front cabin — rows 1–2 on every Commander Skywings flight.</p>
+          <ul><li>Extra legroom</li><li>Priority boarding</li><li>40 kg baggage</li><li>Hot meals</li></ul>
+        </div>
+      </article>
+      <article class="classcard reveal">
+        <img src="__IMG1__" alt="Aircraft window framing the wing above clouds">
+        <div class="info">
+          <h3>Economy, elevated</h3>
+          <p>Every window seat is a front-row sunrise. Pick yours on the seat map above.</p>
+          <ul><li>Window views</li><li>30 kg baggage</li><li>In-seat power</li></ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#top">COMMANDER <span>SKYWINGS</span><small>Commander City · Karachi</small></a>
+      <p style="margin-top:14px">A flight-booking showcase for Commander City, Karachi. All fares on this page are demo fares for illustration.</p>
+    </div>
+    <p>Karachi · Lahore · Islamabad · Dubai · Skardu<br>Scroll up and fly it again ✈</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var seg=function(p,a,b){return clamp((p-a)/(b-a),0,1)};
+var ease=function(t){return t*t*(3-2*t)};
+var lerp=function(a,b,t){return a+(b-a)*t};
+
+/* ---------- pinned scroll flight ---------- */
+var flight=$(".flight"),plane=$("#layerPlane"),win=$("#layerWindow"),cabin=$("#layerCabin"),
+    giantB=$("#giantBack"),giantF=$("#giantFront"),clouds=$("#clouds"),hero=$("#heroCopy"),
+    hint=$("#scrollHint"),bar=$("#progress"),
+    pNum=$("#phaseNum"),pLab=$("#phaseLab"),pSub=$("#phaseSub");
+var phases=[
+  ["01","Take-off","Karachi skies, first light."],
+  ["02","Above the clouds","Camera flying with the aircraft."],
+  ["03","Through the window","Wing, sky and a sea of cloud."],
+  ["04","Inside the cabin","Now choose your exact seat."]
+];
+var target=0,current=0,phaseIdx=-1;
+function readScroll(){
+  var r=flight.getBoundingClientRect();
+  var total=flight.offsetHeight-window.innerHeight;
+  target=total>0?clamp(-r.top/total,0,1):0;
+}
+function render(p){
+  // plane: camera flies toward / past the aircraft
+  var fly=ease(seg(p,0,.55));
+  plane.style.transform="scale("+lerp(1,2.7,fly)+") translate("+lerp(0,-4,fly)+"%, "+lerp(0,7,fly)+"%)";
+  plane.style.opacity=1-seg(p,.5,.62);
+  // window interlude
+  var wIn=ease(seg(p,.48,.64)), wOut=seg(p,.72,.84);
+  win.style.opacity=wIn*(1-wOut);
+  win.style.transform="scale("+lerp(1.35,1,wIn)+")";
+  // cabin: camera pushes down the aisle
+  var cIn=ease(seg(p,.74,.9));
+  cabin.style.opacity=cIn;
+  cabin.style.transform="scale("+lerp(1.5,1.08,ease(seg(p,.74,1)))+") translateY("+lerp(3,0,cIn)+"%)";
+  // giant type drifts up and fades as we enter
+  var g="translate(-50%,"+lerp(0,-46,ease(seg(p,0,.6)))+"vh)";
+  giantB.style.transform=g; giantF.style.transform=g;
+  giantB.style.opacity=1-seg(p,.42,.6); giantF.style.opacity=1-seg(p,.42,.6);
+  clouds.style.transform="translateY("+lerp(0,60,ease(seg(p,0,.5)))+"%)";
+  clouds.style.opacity=1-seg(p,.3,.55);
+  hero.style.opacity=1-seg(p,.06,.2);
+  hero.style.transform="translateY("+lerp(0,-50,seg(p,0,.2))+"px)";
+  hero.style.pointerEvents=p>.15?"none":"auto";
+  hint.style.opacity=1-seg(p,.02,.1);
+  bar.style.width=(p*100)+"%";
+  var idx=p<.3?0:p<.55?1:p<.78?2:3;
+  if(idx!==phaseIdx){phaseIdx=idx;pNum.textContent=phases[idx][0];pLab.textContent=phases[idx][1];pSub.textContent=phases[idx][2];}
+}
+function loop(){
+  current+=(target-current)*.085;
+  if(Math.abs(target-current)<.0004)current=target;
+  render(current);
+  requestAnimationFrame(loop);
+}
+window.addEventListener("scroll",readScroll,{passive:true});
+window.addEventListener("resize",readScroll);
+readScroll();current=target;render(current);requestAnimationFrame(loop);
+
+/* ---------- reveal ---------- */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+
+/* ---------- data ---------- */
+var CITIES=[
+  {code:"KHI",city:"Karachi",img:"__IMG3__",blurb:"Sea breeze, Clifton lights and the city that never lands.",base:0},
+  {code:"LHE",city:"Lahore",img:"__IMG4__",blurb:"Badshahi Mosque at golden hour, food streets after dark.",base:18500},
+  {code:"ISB",city:"Islamabad",img:"__IMG5__",blurb:"Faisal Mosque under the Margalla Hills.",base:21000},
+  {code:"DXB",city:"Dubai",img:"__IMG6__",blurb:"Skyline nights and desert mornings, two hours away.",base:68500},
+  {code:"KDU",city:"Skardu",img:"__IMG7__",blurb:"Lakes, peaks and the most beautiful approach in Pakistan.",base:32000},
+  {code:"MUX",city:"Multan",img:"__IMG4__",blurb:"City of saints, shrines and sweet mangoes.",base:16500}
+];
+var byCode={};CITIES.forEach(function(c){byCode[c.code]=c});
+var CLASS_MULT={"Economy":1,"Premium":1.6,"Business":2.4};
+var state={trip:"Round trip",flightNo:"CS-101",time:"08:30",fare:68500,seats:[]};
+
+var fromSel=$("#from"),toSel=$("#to");
+CITIES.forEach(function(c){
+  fromSel.add(new Option(c.city+" ("+c.code+")",c.code));
+  toSel.add(new Option(c.city+" ("+c.code+")",c.code));
+});
+fromSel.value="KHI";toSel.value="DXB";
+
+var today=new Date(),iso=function(d){return d.toISOString().slice(0,10)};
+var dep=new Date(today.getTime()+7*864e5),ret=new Date(today.getTime()+14*864e5);
+$("#depart").value=iso(dep);$("#depart").min=iso(today);
+$("#returnDate").value=iso(ret);$("#returnDate").min=iso(today);
+
+document.querySelectorAll(".trip button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".trip button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");state.trip=b.dataset.trip;
+    $("#returnField").style.display=state.trip==="One way"?"none":"";
+    updatePass();
+  });
+});
+$("#swap").addEventListener("click",function(){
+  var v=fromSel.value;fromSel.value=toSel.value;toSel.value=v;updatePass();
+});
+
+/* ---------- destinations ---------- */
+var destGrid=$("#destGrid");
+CITIES.slice(0,5).forEach(function(c){
+  if(c.code==="KHI")return;
+  var b=document.createElement("button");
+  b.className="dest reveal";b.type="button";
+  b.innerHTML='<img src="'+c.img+'" alt="'+c.city+'"><span class="info"><h3>'+c.city+' · '+c.code+'</h3><p>'+c.blurb+'</p><p class="from">From PKR '+c.base.toLocaleString("en-PK")+' <span class="demo">Demo</span></p></span>';
+  b.addEventListener("click",function(){
+    toSel.value=c.code;if(fromSel.value===c.code)fromSel.value="KHI";
+    document.getElementById("book").scrollIntoView({behavior:"smooth"});
+    runSearch();
+  });
+  destGrid.appendChild(b);io.observe(b);
+});
+
+/* ---------- search / results ---------- */
+function fareFor(from,to,cls){
+  var d=Math.abs(byCode[to].base-byCode[from].base)||byCode[to].base||18500;
+  if(byCode[from].code==="KHI"||byCode[to].code==="KHI")d=Math.max(byCode[to].base,byCode[from].base);
+  return Math.round(d*CLASS_MULT[cls]/100)*100;
+}
+function runSearch(){
+  var from=fromSel.value,to=toSel.value,cls=$("#cabinClass").value;
+  var box=$("#results");box.innerHTML="";
+  if(from===to){box.innerHTML='<p class="lead">Departure and destination are the same — pick two different cities.</p>';return}
+  var times=[["CS-101","08:30","10:45"],["CS-207","13:15","15:30"],["CS-319","19:40","21:55"]];
+  var base=fareFor(from,to,cls);
+  times.forEach(function(f,i){
+    var fare=Math.round(base*(1+i*.12)/100)*100;
+    var card=document.createElement("article");
+    card.className="flightcard"+(state.flightNo===f[0]?" sel":"");
+    card.innerHTML=
+      '<div class="fno">'+f[0]+'<small>Commander Skywings · '+cls+'</small></div>'+
+      '<div class="route"><div><div class="t">'+f[1]+'</div><div class="c">'+byCode[from].city+' '+from+'</div></div>'+
+      '<div class="path">Non-stop<div class="line"></div>Direct</div>'+
+      '<div><div class="t">'+f[2]+'</div><div class="c">'+byCode[to].city+' '+to+'</div></div></div>'+
+      '<div class="fare"><div class="amt">PKR '+fare.toLocaleString("en-PK")+'</div><span class="demo">Demo fare</span><br>'+
+      '<button type="button" class="btn btn-sky">Select &amp; pick seat</button></div>';
+    card.querySelector("button").addEventListener("click",function(){
+      state.flightNo=f[0];state.time=f[1];state.fare=fare;
+      box.querySelectorAll(".flightcard").forEach(function(x){x.classList.remove("sel")});
+      card.classList.add("sel");updatePass();
+      document.getElementById("seats").scrollIntoView({behavior:"smooth"});
+    });
+    box.appendChild(card);
+  });
+  state.fare=base;state.flightNo="CS-101";state.time="08:30";
+  updatePass();
+}
+$("#searchForm").addEventListener("submit",function(e){e.preventDefault();runSearch()});
+["from","to","depart","returnDate","pax","cabinClass"].forEach(function(id){
+  document.getElementById(id).addEventListener("change",updatePass);
+});
+
+/* ---------- seat map ---------- */
+var taken={"1B":1,"2D":1,"3A":1,"3F":1,"4C":1,"5D":1,"5E":1,"6B":1,"7F":1,"8A":1,"9C":1,"10E":1};
+var map=$("#seatMap");
+for(var r=1;r<=10;r++){
+  var row=document.createElement("div");row.className="srow";
+  ["A","B","C"].forEach(function(L){row.appendChild(seatBtn(r,L))});
+  var rn=document.createElement("span");rn.className="rn";rn.textContent=r;row.appendChild(rn);
+  ["D","E","F"].forEach(function(L){row.appendChild(seatBtn(r,L))});
+  map.appendChild(row);
+}
+function seatBtn(r,L){
+  var id=r+L,b=document.createElement("button");
+  b.type="button";b.className="seat"+(r<=2?" biz":"")+(taken[id]?" taken":"");
+  b.textContent=id;b.dataset.seat=id;
+  b.setAttribute("aria-label","Seat "+id+(r<=2?", Business":", Economy")+(taken[id]?", taken":""));
+  if(taken[id])b.disabled=true;
+  b.addEventListener("click",function(){
+    var pax=parseInt($("#pax").value,10);
+    var i=state.seats.indexOf(id);
+    if(i>-1){state.seats.splice(i,1);b.classList.remove("picked")}
+    else{
+      if(state.seats.length>=pax){
+        var old=state.seats.shift();
+        var ob=map.querySelector('[data-seat="'+old+'"]');if(ob)ob.classList.remove("picked");
+      }
+      state.seats.push(id);b.classList.add("picked");
+    }
+    state.seats.sort(function(a,b2){return parseInt(a)-parseInt(b2)||a.localeCompare(b2)});
+    updatePass();
+  });
+  return b;
+}
+
+/* ---------- boarding pass ---------- */
+function fmtDate(v){
+  if(!v)return "—";
+  return new Date(v+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+}
+function updatePass(){
+  var from=fromSel.value,to=toSel.value,pax=parseInt($("#pax").value,10);
+  $("#passFrom").textContent=from;$("#passFromCity").textContent=byCode[from].city;
+  $("#passTo").textContent=to;$("#passToCity").textContent=byCode[to].city;
+  $("#passFlight").textContent=state.flightNo;
+  $("#passDate").textContent=fmtDate($("#depart").value)+(state.trip==="Round trip"&&$("#returnDate").value?" → "+fmtDate($("#returnDate").value):"");
+  $("#passTime").textContent=state.time;
+  $("#passClass").textContent=$("#cabinClass").value;
+  $("#passPax").textContent=pax;
+  $("#passSeats").textContent=state.seats.length?state.seats.join(", "):"Not picked yet";
+  var mult=state.trip==="Round trip"?2:1;
+  $("#passTotal").textContent="PKR "+(state.fare*pax*mult).toLocaleString("en-PK");
+}
+$("#confirmBtn").addEventListener("click",function(){
+  var msg=$("#confirmMsg");msg.style.display="block";
+  if(!state.seats.length){
+    msg.style.background="#fdf3e0";msg.style.borderColor="#ecc27a";msg.style.color="#7a4d00";
+    msg.textContent="Pick at least one seat on the cabin map first, then confirm.";
+    map.scrollIntoView({behavior:"smooth",block:"center"});return;
+  }
+  var ref="CS-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  msg.style.background="#e7f7ec";msg.style.borderColor="#8fd3a5";msg.style.color="#14532d";
+  msg.innerHTML="Demo booking confirmed ✈<br>Reference <b>"+ref+"</b> · "+state.flightNo+" "+fromSel.value+" → "+toSel.value+
+    " · Seat "+state.seats.join(", ")+"<br>This is a showcase booking with demo fares — no payment was taken.";
+});
+$("#copyBtn").addEventListener("click",function(){
+  var text="COMMANDER SKYWINGS — Commander City, Karachi\n"+
+    state.flightNo+" "+fromSel.value+" ("+byCode[fromSel.value].city+") → "+toSel.value+" ("+byCode[toSel.value].city+")\n"+
+    "Date: "+fmtDate($("#depart").value)+" · Departs "+state.time+"\n"+
+    "Cabin: "+$("#cabinClass").value+" · Passengers: "+$("#pax").value+" · Seats: "+(state.seats.join(", ")||"not picked")+"\n"+
+    "Total: "+$("#passTotal").textContent+" (demo fare)";
+  var btn=this;
+  function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy booking summary"},1800)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done)}
+  else{var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}
+});
+
+runSearch();updatePass();
+})();
+</script>
+<script src="imgs0.js"></script><script src="imgs1.js"></script><script>(function(){function fix(){document.querySelectorAll('img').forEach(function(im){var s=im.getAttribute('src')||'';var m=s.match(/__IMG(\d+)__/);if(m&&window.__IMGS[m[1]])im.src=window.__IMGS[m[1]];});document.querySelectorAll('[style]').forEach(function(el){var st=el.getAttribute('style');if(st&&st.indexOf('__IMG')>-1)el.setAttribute('style',st.replace(/__IMG(\d+)__/g,function(_,n){return window.__IMGS[n]||'';}));});}document.addEventListener('DOMContentLoaded',fix);setInterval(fix,800);})();</script></body>
+</html>
